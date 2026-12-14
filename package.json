@@ -1,6 +1,6 @@
 {
   "name": "trader-client",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Browser client for the terminal API",
   "type": "module",
   "main": "./dist/cjs/index.js",
