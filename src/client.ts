@@ -600,9 +600,6 @@ export class TerminalClient extends Emitter<TerminalEvents> {
       if (!isTradeNotify(message)) {
         return;
       }
-      if (message.DeliveryReport != null) {
-        this.transport.send('Delivered', [message.DeliveryReport]);
-      }
       if (
         message.Cmd === 'NotifyChangeTradingAccount' &&
         message.Result?.SymbolSettings != null

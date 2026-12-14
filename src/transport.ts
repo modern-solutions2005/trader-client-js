@@ -245,7 +245,25 @@ export class Transport extends Emitter<TransportEvents> {
       return;
     }
 
+    // Ack before listeners. An unknown command or a throw used to skip Delivered,
+    // and the server then closed the socket.
+    this.acknowledgeDelivery(list);
     this.emit('event', { name, args: list });
+  }
+
+  /** Confirm `DeliveryReport` as soon as the frame is parsed. */
+  private acknowledgeDelivery(args: unknown[]): void {
+    for (const arg of args) {
+      if (!arg || typeof arg !== 'object') {
+        continue;
+      }
+
+      const report = (arg as { DeliveryReport?: unknown }).DeliveryReport;
+
+      if (typeof report === 'number' && Number.isFinite(report)) {
+        this.send('Delivered', [report]);
+      }
+    }
   }
 
   /** The delay doubles each attempt, up to 32× the base delay and `reconnectionDelayMax`. */

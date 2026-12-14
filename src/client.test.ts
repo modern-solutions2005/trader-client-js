@@ -374,7 +374,10 @@ describe('TerminalClient', () => {
     await pending;
 
     socket.push(['CheckPong', [1]]);
-    socket.push(['TradeServerNotify', [{ Cmd: 'NotifyUnused', Result: {} }]]);
+    socket.push([
+      'TradeServerNotify',
+      [{ Cmd: 'NotifyUnused', Result: {}, DeliveryReport: 7 }],
+    ]);
     socket.push([
       'TradeServerNotify',
       [{ Cmd: 'NotifyBalanceChanged', Result: { Balance: 10 } }],
@@ -382,6 +385,10 @@ describe('TerminalClient', () => {
 
     expect(notifies).toEqual([
       { Cmd: 'NotifyBalanceChanged', Result: { Balance: 10 } },
+    ]);
+    expect(socket.sent.map((frame) => JSON.parse(frame))).toContainEqual([
+      'Delivered',
+      [7],
     ]);
     client.destroy();
   });
